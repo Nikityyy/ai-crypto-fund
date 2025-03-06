@@ -1,0 +1,7 @@
+groq
+newspaper4k
+requests
+termcolor
+questionary
+json-repair
+numpy
