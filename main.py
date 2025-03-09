@@ -1,10 +1,10 @@
-import time
 import questionary
 from data_fetcher import fetch_market_data, fetch_news, fetch_onchain_data, fetch_nvt, fetch_mvrv, fetch_historical_prices, calculate_rsi, calculate_correlations, calculate_var
 from agents.valuation_agent import valuation_agent
 from agents.sentiment_agent import sentiment_agent
 from agents.fundamentals_agent import fundamentals_agent
 from agents.technicals_agent import technicals_agent
+from agents.strategy_agent import strategy_agent
 from agents.risk_manager import risk_manager
 from agents.portfolio_manager import portfolio_manager
 from portfolio import Portfolio
@@ -15,7 +15,8 @@ AGENT_CHOICES = [
     {"name": "Valuation Agent (analyzes market valuation)", "value": "valuation"},
     {"name": "Sentiment Agent (analyzes news sentiment)", "value": "sentiment"},
     {"name": "Fundamentals Agent (analyzes on-chain metrics)", "value": "fundamentals"},
-    {"name": "Technicals Agent (analyzes price charts)", "value": "technicals"}
+    {"name": "Technicals Agent (analyzes price charts)", "value": "technicals"},
+    {"name": "Strategy Agent (synthesizes signals into trading strategies)", "value": "strategy"},
 ]
 
 # List of available cryptocurrencies with display names and values
@@ -29,9 +30,10 @@ CRYPTO_CHOICES = [
 
 # Add MODEL_CHOICES constant
 MODEL_CHOICES = [
-    {"name": "Deepseek R1 Distil Llama 70B (most accurate)", "value": "deepseek-r1-distill-llama-70b|131072"},
-    {"name": "qwen-2.5-32b (more accurate and fastest)", "value": "qwen-2.5-32b|131072"},
-    {"name": "LLama 3.3 70B (faste)", "value": "llama-3.3-70b-specdec|8192"}
+    {"name": "Qwen QwQ 32B (most accurate)", "value": "qwen-qwq-32b|131072|0.6|0.95"},
+    {"name": "Deepseek R1 Distil Llama 70B (even more accurate)", "value": "deepseek-r1-distill-llama-70b|131072|0.6|0.95"},
+    {"name": "Qwen 2.5 32B (more accurate)", "value": "qwen-2.5-32b|131072|0.7|0.8"},
+    {"name": "Llama 3.3 70B (fastest)", "value": "llama-3.3-70b-specdec|8192|0.6|0.9"},
 ]
 
 def main():
@@ -101,19 +103,16 @@ def main():
             print(prefix, end='', flush=True)
             current_price = market_data[crypto]["usd"]
             if agent_name == "valuation":
-                project_info = f"{crypto} adoption increasing"  # Placeholder for real data
                 signals[crypto][agent_name] = valuation_agent(
-                    crypto, current_price, valuation_metrics[crypto], project_info, prefix=prefix, model=selected_model
+                    crypto, current_price, valuation_metrics[crypto], prefix=prefix, model=selected_model
                 )
             elif agent_name == "sentiment":
                 signals[crypto][agent_name] = sentiment_agent(
                     crypto, news, prefix=prefix, model=selected_model
                 )
             elif agent_name == "fundamentals":
-                dev_activity = "active dev"  # Placeholder for real data
-                governance_data = "decentralized"  # Placeholder for real data
                 signals[crypto][agent_name] = fundamentals_agent(
-                    crypto, onchain_data[crypto], dev_activity, governance_data, prefix=prefix, model=selected_model
+                    crypto, onchain_data[crypto], prefix=prefix, model=selected_model
                 )
             elif agent_name == "technicals":
                 signals[crypto][agent_name] = technicals_agent(
@@ -121,19 +120,27 @@ def main():
                 )
             print()  # Move to next line after streaming
 
+        # Generate combined strategy signal with portfolio positions
+        prefix = colored(f"Generating strategy for {crypto}...", "cyan")
+        print(prefix, end='', flush=True)
+        strategy_signal = strategy_agent(
+            crypto, signals[crypto], portfolio.get_state()["positions"], prefix=prefix, model=selected_model
+        )
+        signals[crypto]["strategy"] = strategy_signal
+        print()
+
     # Calculate correlations
     print(colored("Calculating correlations...", "blue"))
     correlations = calculate_correlations(historical_prices)
 
     # Calculate portfolio VaR
     print(colored("Calculating portfolio VaR...", "blue"))
-    # Normalize portfolio weights based on current positions
     positions = portfolio.get_state()["positions"]
-    total_value = sum(positions.get(crypto, 0) * market_data[crypto]["usd"] for crypto in selected_cryptos)
+    total_value = sum(positions.get(crypto, {"long": 0, "short": 0})["long"] * market_data[crypto]["usd"] for crypto in selected_cryptos)
     if total_value == 0:  # If no positions, assume equal weights
         portfolio_weights = {crypto: 1/len(selected_cryptos) for crypto in selected_cryptos}
     else:
-        portfolio_weights = {crypto: (positions.get(crypto, 0) * market_data[crypto]["usd"]) / total_value 
+        portfolio_weights = {crypto: (positions.get(crypto, {"long": 0, "short": 0})["long"] * market_data[crypto]["usd"]) / total_value 
                             for crypto in selected_cryptos}
     var = calculate_var(historical_prices, portfolio_weights, confidence_level=0.95, time_horizon=1)
 
@@ -144,7 +151,7 @@ def main():
         portfolio.get_state()["positions"],
         historical_prices,
         correlations,
-        var,
+        {"var": var},
         prefix=prefix,
         model=selected_model
     )

@@ -1,6 +1,6 @@
 from .base import call_agent
 
-def fundamentals_agent(ticker, onchain_metrics, dev_activity, governance_data, prefix="", model=""):
+def fundamentals_agent(ticker, onchain_metrics, prefix="", model=""):
     system_prompt = """
     You are a Fundamentals Agent for cryptocurrencies. Your mission is to analyze on-chain metrics, development activity, and governance data to assess the fundamental strength of a cryptocurrency.
     
@@ -27,8 +27,6 @@ def fundamentals_agent(ticker, onchain_metrics, dev_activity, governance_data, p
     As the Fundamentals Agent for {ticker}, analyze the following data and generate a trading signal.
     Data:
     - On-Chain Metrics: {onchain_metrics}
-    - Development Activity: {dev_activity}
-    - Governance Data: {governance_data}
     
     Follow the decision rules and return your output in this JSON format:
     {{

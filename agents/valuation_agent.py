@@ -1,6 +1,6 @@
 from .base import call_agent
 
-def valuation_agent(ticker, current_price, valuation_metrics, project_info, prefix="", model=""):
+def valuation_agent(ticker, current_price, valuation_metrics, prefix="", model=""):
     system_prompt = """
     You are a Valuation Agent for cryptocurrencies. Your mission is to analyze valuation metrics to assess whether a cryptocurrency is undervalued, overvalued, or fairly priced.
     
@@ -28,7 +28,6 @@ def valuation_agent(ticker, current_price, valuation_metrics, project_info, pref
     Data:
     - Current Price: {current_price}
     - Valuation Metrics: {valuation_metrics}
-    - Project Info: {project_info}
     
     Follow the decision rules and return your output in this JSON format:
     {{

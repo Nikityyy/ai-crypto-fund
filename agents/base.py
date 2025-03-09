@@ -13,16 +13,18 @@ def call_agent(system_prompt, human_prompt, prefix="", model=""):
         parts = model.split("|")
         model = parts[0]
         max_completion_tokens = int(parts[1]) if len(parts) > 1 else 8192
+        temperature = float(parts[2]) if len(parts) > 2 else 0.7
+        top_p = float(parts[3]) if len(parts) > 3 else 0.9
         
     completion = client.chat.completions.create(
-        model=model,  # changed to use the passed model
+        model=model,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": human_prompt}
         ],
-        temperature=0.6,
         max_completion_tokens=max_completion_tokens,
-        top_p=0.95,
+        temperature=temperature,
+        top_p=top_p,
         stream=True,
         stop=None,
     )
@@ -48,7 +50,13 @@ def call_agent(system_prompt, human_prompt, prefix="", model=""):
                 in_thought = False
             else:
                 thoughts += token
+                delimiters = [".", "?", "!", "/"]
                 words = thoughts.split()
+                for delimiter in delimiters:
+                    split_words = []
+                    for word in words:
+                        split_words.extend(word.split(delimiter))
+                    words = split_words
                 if words:
                     last_5 = " ".join(words[-5:])
                     print(f"\r{prefix} [{last_5}]", end='\x1b[K', flush=True)
