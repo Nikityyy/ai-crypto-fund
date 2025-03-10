@@ -118,3 +118,7 @@ This project is for **educational and research purposes only**.
 - Consult a financial advisor for investment decisions
 
 By using this software, you agree to use it solely for learning purposes.
+
+## Questions
+
+If you want you can hit me up on [my personal website](https://nikity.is-a.dev/) and send me an e-mail.
