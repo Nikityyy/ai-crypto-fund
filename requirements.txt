@@ -1,7 +1,8 @@
-groq
+groq==0.18.0
 newspaper4k
 requests
 termcolor
 questionary
 json-repair
-numpy
+numpy==1.26.4
+python-dotenv
