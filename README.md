@@ -121,4 +121,4 @@ By using this software, you agree to use it solely for learning purposes.
 
 ## Questions
 
-If you want you can hit me up on [my personal website](https://nikity.is-a.dev/) and send me an e-mail.
+If you want you can hit me up on [my personal website](https://nikitaberger.com/) and send me an e-mail.
